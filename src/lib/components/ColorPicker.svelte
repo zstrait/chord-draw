@@ -21,7 +21,7 @@
         label: string;
         value: string;
         anchor: HTMLElement;
-        onApply: (value: string) => void;
+        onApply: (value: string, explicit: boolean) => void;
         onClose: () => void;
         onPreview: (value: string | null) => void;
     } = $props();
@@ -44,7 +44,7 @@
         else trigger?.blur();
     }
 
-    function save() {
+    function save(explicit: boolean) {
         if (finished) return;
         finished = true;
         const hex =
@@ -53,7 +53,7 @@
         const current = /^#?(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(hex)
             ? hex
             : color;
-        onApply(hueyColor(current).toHexString().toUpperCase());
+        onApply(hueyColor(current).toHexString().toUpperCase(), explicit);
     }
 
     function cancel() {
@@ -63,7 +63,7 @@
 
     async function apply(restoreFocus = true) {
         await tick();
-        save();
+        save(true);
         close(restoreFocus);
     }
 
@@ -98,7 +98,7 @@
     aria-label={`Custom ${label.toLowerCase()}`}
     class="color-picker w-64 max-w-[calc(100vw-16px)] max-h-[calc(100dvh-16px)] overflow-y-auto rounded-xl border border-base-300 bg-base-100 p-3 text-base-content shadow-[0_6px_20px_rgb(30_45_67_/16%)]"
     onbeforetoggle={(event) => {
-        if (event.newState === "closed") save();
+        if (event.newState === "closed") save(false);
     }}
     ontoggle={(event) => {
         if (event.newState === "closed") onClose();

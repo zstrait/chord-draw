@@ -113,7 +113,8 @@
                         class:ring-2={selected}
                         class:drop-target={dropTarget}
                         onpointerdown={() => {
-                            if (!isMoveMode) onSelectChord(slot.id);
+                            if (!isMoveMode && !selected)
+                                onSelectChord(slot.id);
                         }}
                     >
                         <ChordEditor

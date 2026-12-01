@@ -64,9 +64,7 @@
     tabindex="-1"
     class="fixed inset-0 z-40 cursor-default border-0 bg-transparent p-0"
     aria-label="Apply marker changes and close menu"
-    onclick={() => {
-        if (!pickerOpen) apply();
-    }}
+    onclick={apply}
     oncontextmenu={(event) => {
         event.preventDefault();
         apply();
@@ -172,9 +170,9 @@
         label="Marker color"
         value={color}
         anchor={colorAnchor}
-        onApply={(value) => {
+        onApply={(value, explicit) => {
             onColorChange(value);
-            onClose();
+            if (explicit) onClose();
         }}
         onPreview={onColorPreview}
         onClose={() => {
