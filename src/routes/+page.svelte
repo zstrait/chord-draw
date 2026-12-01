@@ -8,6 +8,7 @@
 
     import type { Chord } from "#lib/types.ts";
     import { createDefaultChord } from "#lib/chord.ts";
+    import { isSavedChord } from "#lib/saved-data.ts";
     import type { PageProps } from "./$types";
     import { encodeChord, decodeChord } from "#lib/share.ts";
     import { downloadSvg, downloadPng, copySvg, copyPng } from "#lib/export.ts";
@@ -43,8 +44,13 @@
             if (!shared) {
                 try {
                     const saved = localStorage.getItem(autosaveKey);
-                    if (saved !== null)
+                    if (saved?.startsWith("{")) {
+                        const restored: unknown = JSON.parse(saved);
+                        if (isSavedChord(restored)) chord = restored;
+                    } else if (saved !== null) {
+                        // Older drafts used the share-link format.
                         chord = decodeChord(new URLSearchParams(saved));
+                    }
                 } catch {}
             }
             past = [];
@@ -64,19 +70,15 @@
 
     $effect(() => {
         if (!autosaveReady) return;
-        const saved = encodeChord(chord).toString();
+        const saved = JSON.stringify(chord);
         try {
             localStorage.setItem(autosaveKey, saved);
         } catch {}
         const history = JSON.stringify({
             source: sessionSource,
-            chord: saved,
-            past: past
-                .slice(-historyLimit)
-                .map((entry) => encodeChord(entry).toString()),
-            future: future
-                .slice(-historyLimit)
-                .map((entry) => encodeChord(entry).toString()),
+            chord,
+            past: past.slice(-historyLimit),
+            future: future.slice(-historyLimit),
         });
         try {
             sessionStorage.setItem(historyKey, history);
@@ -95,23 +97,19 @@
             if (
                 !saved ||
                 saved.source !== source ||
-                typeof saved.chord !== "string" ||
                 !Array.isArray(saved.past) ||
-                !saved.past.every(
-                    (entry: unknown) => typeof entry === "string",
-                ) ||
-                !Array.isArray(saved.future) ||
-                !saved.future.every(
-                    (entry: unknown) => typeof entry === "string",
-                )
+                !Array.isArray(saved.future)
             )
                 return;
 
-            function decode(value: string) {
-                const restored = decodeChord(new URLSearchParams(value));
-                if (encodeChord(restored).toString() !== value)
-                    throw new Error("Invalid saved chord");
-                return restored;
+            function decode(value: unknown): Chord {
+                if (isSavedChord(value)) return value;
+                if (typeof value === "string") {
+                    const restored = decodeChord(new URLSearchParams(value));
+                    if (encodeChord(restored).toString() === value)
+                        return restored;
+                }
+                throw new Error("Invalid saved chord");
             }
 
             const current = decode(saved.chord);

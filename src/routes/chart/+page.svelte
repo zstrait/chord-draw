@@ -13,9 +13,9 @@
         createChartChord,
         createDefaultChart,
         getChartDisplayChord,
-        isSavedChart,
     } from "#lib/chart.ts";
     import { resetChordStyling } from "#lib/chord.ts";
+    import { isSavedChart } from "#lib/saved-data.ts";
     import { renderChartSvg } from "#lib/chart-export.ts";
     import { copyPng, copySvg, downloadPng, downloadSvg } from "#lib/export.ts";
     import type { Chord, ChordChart, ChartSlotPosition } from "#lib/types.ts";
