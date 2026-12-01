@@ -484,6 +484,7 @@
     </div>
     {#if selectedMarker !== null && currentMarker}
         <div
+            data-marker-menu
             class="fixed z-50 w-max max-w-[calc(100vw-16px)] max-h-[calc(100dvh-16px)]"
             style:left={`${menuPosition.x}px`}
             style:top={`${menuPosition.y}px`}

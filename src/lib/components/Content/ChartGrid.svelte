@@ -117,37 +117,35 @@
                                 onSelectChord(slot.id);
                         }}
                     >
-                        <ChordEditor
+                        <ChartMoveOverlay
                             chord={displayChord}
-                            rotation={chord.rotation}
-                            active={selected}
-                            onChordChange={(changes, input) =>
-                                onChordChange(slot.id, changes, input)}
-                        />
-                        {#if isMoveMode}
-                            <ChartMoveOverlay
+                            position={{ row: rowIndex, column: columnIndex }}
+                            {isMoveMode}
+                            onTargetChange={(target) => {
+                                moveTarget = target;
+                            }}
+                            onMove={(target) =>
+                                onMoveChord(
+                                    { row: rowIndex, column: columnIndex },
+                                    target,
+                                )}
+                        >
+                            <ChordEditor
                                 chord={displayChord}
-                                position={{
-                                    row: rowIndex,
-                                    column: columnIndex,
-                                }}
-                                onTargetChange={(target) => {
-                                    moveTarget = target;
-                                }}
-                                onMove={(target) =>
-                                    onMoveChord(
-                                        { row: rowIndex, column: columnIndex },
-                                        target,
-                                    )}
+                                rotation={chord.rotation}
+                                active={selected}
+                                onChordChange={(changes, input) =>
+                                    onChordChange(slot.id, changes, input)}
                             />
-                        {:else if !selected}
-                            <button
-                                type="button"
-                                class="absolute inset-0 cursor-pointer rounded-xl border-0 bg-transparent p-0 hover:bg-primary/2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                                aria-label={`Edit chord, row ${rowIndex + 1}, column ${columnIndex + 1}`}
-                                onclick={() => onSelectChord(slot.id)}
-                            ></button>
-                        {/if}
+                            {#if !isMoveMode && !selected}
+                                <button
+                                    type="button"
+                                    class="absolute inset-0 cursor-pointer rounded-xl border-0 bg-transparent p-0 hover:bg-primary/2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                                    aria-label={`Edit chord, row ${rowIndex + 1}, column ${columnIndex + 1}`}
+                                    onclick={() => onSelectChord(slot.id)}
+                                ></button>
+                            {/if}
+                        </ChartMoveOverlay>
                         {#if !isMoveMode}
                             <div
                                 class="pointer-events-none absolute -inset-x-2.5 -top-2.5 z-20 flex justify-between group-hover/chart-chord:visible group-focus-within/chart-chord:visible"

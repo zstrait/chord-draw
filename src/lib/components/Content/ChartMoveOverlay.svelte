@@ -1,24 +1,29 @@
 <script lang="ts">
-    import { onDestroy } from "svelte";
+    import type { Snippet } from "svelte";
     import type { Chord, ChartSlotPosition } from "#lib/types.ts";
     import ChordEditor from "./ChordEditor.svelte";
 
     let {
         chord,
         position,
+        isMoveMode,
         onTargetChange,
         onMove,
+        children,
     }: {
         chord: Chord;
         position: ChartSlotPosition;
+        isMoveMode: boolean;
         onTargetChange: (target: ChartSlotPosition | null) => void;
         onMove: (target: ChartSlotPosition) => void;
+        children: Snippet;
     } = $props();
 
-    let button: HTMLButtonElement;
+    let surface: HTMLDivElement;
     let workspace: HTMLElement | null = null;
     let grid: HTMLElement | null = null;
     let frame = 0;
+    let suppressClick = false;
     let drag = $state<{
         pointerId: number;
         startX: number;
@@ -81,11 +86,20 @@
 
     function startDrag(event: PointerEvent) {
         if (event.button !== 0 || !event.isPrimary || drag) return;
+        suppressClick = false;
+        if (!isMoveMode && !event.metaKey) return;
+        if (
+            event.target instanceof Element &&
+            event.target.closest("input, [data-marker-menu]")
+        )
+            return;
+
         event.preventDefault();
         event.stopPropagation();
-        const bounds = button.getBoundingClientRect();
-        workspace = button.closest<HTMLElement>("[data-chart-workspace]");
-        grid = button.closest<HTMLElement>("[data-chart-slots]");
+        suppressClick = true;
+        const bounds = surface.getBoundingClientRect();
+        workspace = surface.closest<HTMLElement>("[data-chart-workspace]");
+        grid = surface.closest<HTMLElement>("[data-chart-slots]");
         drag = {
             pointerId: event.pointerId,
             startX: event.clientX,
@@ -97,8 +111,9 @@
             width: bounds.width,
             started: false,
         };
-        button.setPointerCapture(event.pointerId);
+        surface.setPointerCapture(event.pointerId);
         window.addEventListener("blur", cancelDrag);
+        window.addEventListener("keydown", handleKeydown);
     }
 
     function moveDrag(event: PointerEvent) {
@@ -124,8 +139,9 @@
         onTargetChange(null);
         cancelAnimationFrame(frame);
         window.removeEventListener("blur", cancelDrag);
-        if (button.hasPointerCapture(pointerId))
-            button.releasePointerCapture(pointerId);
+        window.removeEventListener("keydown", handleKeydown);
+        if (surface?.hasPointerCapture(pointerId))
+            surface.releasePointerCapture(pointerId);
         workspace = null;
         grid = null;
         if (destination) onMove(destination);
@@ -146,25 +162,46 @@
         finishDrag(true);
     }
 
-    onDestroy(() => finishDrag());
+    function handleKeydown(event: KeyboardEvent) {
+        if (event.key !== "Escape") return;
+        if (!isMoveMode) event.preventDefault();
+        finishDrag();
+    }
+
+    function handleClick(event: MouseEvent) {
+        if (!suppressClick || event.detail === 0) return;
+        suppressClick = false;
+        event.preventDefault();
+        event.stopPropagation();
+    }
+
+    $effect(() => {
+        isMoveMode;
+        return () => finishDrag();
+    });
 </script>
 
-<button
-    bind:this={button}
-    type="button"
-    class="absolute inset-0 touch-none cursor-grab select-none rounded-xl border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+<div
+    bind:this={surface}
+    role="presentation"
+    class="relative"
     class:dragging={drag?.started ?? false}
-    aria-label={`Drag chord, row ${position.row + 1}, column ${position.column + 1}`}
-    onpointerdown={startDrag}
+    onpointerdowncapture={startDrag}
     onpointermove={moveDrag}
     onpointerup={endDrag}
     onpointercancel={cancelDrag}
     onlostpointercapture={cancelDrag}
-    onclick={(event) => {
-        event.preventDefault();
-        event.stopPropagation();
-    }}
-></button>
+    onclickcapture={handleClick}
+>
+    {@render children()}
+    {#if isMoveMode}
+        <button
+            type="button"
+            class="absolute inset-0 touch-none cursor-grab select-none rounded-xl border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            aria-label={`Drag chord, row ${position.row + 1}, column ${position.column + 1}`}
+        ></button>
+    {/if}
+</div>
 
 {#if drag?.started}
     <div
@@ -184,7 +221,11 @@
 {/if}
 
 <style>
-    .dragging {
+    .dragging::after {
+        position: absolute;
+        inset: 0;
+        border-radius: 0.75rem;
+        content: "";
         cursor: grabbing;
         background: color-mix(in srgb, var(--color-base-100) 60%, transparent);
     }
