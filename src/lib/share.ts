@@ -120,7 +120,7 @@ export function encodeChord(chord: Chord): URLSearchParams {
     }
     const noteColors = Object.fromEntries(
         chord.strings.flatMap((note, index) =>
-            note.color && note.fret !== null && note.fret > 0
+            note.color && note.fret !== null
                 ? [[index, note.color.replace(/^#/, "")]]
                 : [],
         ),
@@ -218,8 +218,7 @@ export function decodeChord(params: URLSearchParams): Chord {
             if (!/^[0-5]$/.test(index) || typeof value !== "string") continue;
             const parsed = color(value);
             const note = chord.strings[Number(index)];
-            if (parsed && note.fret !== null && note.fret > 0)
-                note.color = parsed;
+            if (parsed && note.fret !== null) note.color = parsed;
         }
     }
 

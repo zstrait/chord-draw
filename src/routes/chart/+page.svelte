@@ -854,7 +854,7 @@
                     onCopy={handleCopy}
                     onDownload={handleDownload}
                     onShare={handleShare}
-                    canDownload={!isExporting}
+                    canDownload
                 />
             </div>
         </div>

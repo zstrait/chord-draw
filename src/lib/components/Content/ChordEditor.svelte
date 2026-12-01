@@ -35,6 +35,7 @@
     type SelectedMarker = {
         kind: "note" | "barre";
         index: number;
+        colorOnly?: boolean;
     };
 
     let hoverTargets = $state<HoverTarget[]>([]);
@@ -154,6 +155,7 @@
                         ...note,
                         fret:
                             note.fret === 0 ? -1 : note.fret === -1 ? null : 0,
+                        markerText: null,
                         color: undefined,
                     };
                 }
@@ -232,19 +234,22 @@
     function handleMarkerContextMenu(event: MouseEvent, target: HoverTarget) {
         event.preventDefault();
 
-        if (target.kind !== "note") {
-            return;
-        }
-
         const note = chord.strings[target.stringIndex];
+        const colorOnly = target.kind === "string";
+        const matchesNote = colorOnly
+            ? note.fret === 0 || note.fret === -1
+            : note.fret === target.fret;
 
-        if (note.fret === target.fret) {
+        if (matchesNote) {
             openMarkerMenu(event, {
                 kind: "note",
                 index: target.stringIndex,
+                colorOnly,
             });
             return;
         }
+        if (colorOnly) return;
+
         const barreIndex = chord.barres.findIndex(
             (barre) =>
                 barre.fret === target.fret &&
@@ -487,7 +492,10 @@
             {#key selectedMarker}
                 <MarkerMenu
                     text={currentMarker.markerText}
-                    color={lastMarkerColor ??
+                    colorOnly={selectedMarker.colorOnly}
+                    color={(selectedMarker.colorOnly
+                        ? undefined
+                        : lastMarkerColor) ??
                         currentMarker.color ??
                         chord.styling.circleColor}
                     onColorChange={handleMarkerColor}

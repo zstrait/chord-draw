@@ -292,7 +292,10 @@
         );
     }
 
-    function stringsToFingers(strings: Chord["strings"]): Finger[] {
+    function stringsToFingers(
+        strings: Chord["strings"],
+        circleColor: string,
+    ): Finger[] {
         const fingers: Finger[] = [];
         strings.forEach((stringNote) => {
             if (stringNote.fret != null) {
@@ -303,7 +306,9 @@
                     {
                         text: stringNote.markerText ?? "",
                         color: stringNote.color,
-                        strokeColor: stringNote.color,
+                        strokeColor:
+                            stringNote.color ??
+                            (stringNote.fret <= 0 ? circleColor : undefined),
                         textColor: stringNote.color
                             ? stringNote.color === "#FFFFFF"
                                 ? "#000000"
@@ -371,7 +376,8 @@
             chord.capoFret,
             chord.ShowCapoLabel,
         );
-        const isCircleWhite: boolean = chord.styling.circleColor === "#FFFFFF";
+        const circleColor = chord.styling.circleColor;
+        const isCircleWhite = circleColor === "#FFFFFF";
 
         drawing
             .configure({
@@ -401,14 +407,14 @@
                 strokeWidth: chord.styling.lineThickness,
                 fretColor: chord.styling.lineColor,
                 fingerSize: chord.styling.circleSize / 20,
-                fingerColor: chord.styling.circleColor,
+                fingerColor: circleColor,
                 fingerTextColor: isCircleWhite ? "#000000" : "#FFFFFF",
                 backgroundColor: chord.styling.backgroundColor,
                 titleFontSize: chord.styling.titleFontSize,
                 fingerTextSize: chord.styling.fingerFontSize,
             })
             .chord({
-                fingers: stringsToFingers(chord.strings),
+                fingers: stringsToFingers(chord.strings, circleColor),
                 barres: barresToSvg(chord.barres, chord.stringCount),
             })
             .draw();
