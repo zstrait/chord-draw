@@ -778,7 +778,7 @@
                                         <img
                                             src={previewUrl}
                                             alt="Chart export preview"
-                                            class="max-w-none rounded-xl bg-white shadow-sm"
+                                            class="max-w-none rounded-xl border border-base-300 bg-white shadow-[0_4px_16px_rgb(30_45_67_/8%)]"
                                         />
                                     {:else if exportError}
                                         <p
