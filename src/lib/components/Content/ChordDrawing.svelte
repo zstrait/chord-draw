@@ -187,7 +187,7 @@
     function measureTargets(
         stringCount: number,
         fretCount: number,
-        circleSize: number,
+        noteSize: number,
         grid: ReturnType<typeof measureGrid>,
     ) {
         const svg = container.querySelector("svg");
@@ -253,7 +253,7 @@
                         stringSpacing,
                         fretSpacing,
                     ),
-                    diameter: stringSpacing * scale * (circleSize / 20),
+                    diameter: stringSpacing * scale * (noteSize / 20),
                 });
             }
         }
@@ -294,7 +294,7 @@
 
     function stringsToFingers(
         strings: Chord["strings"],
-        circleColor: string,
+        noteColor: string,
     ): Finger[] {
         const fingers: Finger[] = [];
         strings.forEach((stringNote) => {
@@ -308,7 +308,7 @@
                         color: stringNote.color,
                         strokeColor:
                             stringNote.color ??
-                            (stringNote.fret <= 0 ? circleColor : undefined),
+                            (stringNote.fret <= 0 ? noteColor : undefined),
                         textColor: stringNote.color
                             ? stringNote.color === "#FFFFFF"
                                 ? "#000000"
@@ -376,8 +376,8 @@
             chord.capoFret,
             chord.ShowCapoLabel,
         );
-        const circleColor = chord.styling.circleColor;
-        const isCircleWhite = circleColor === "#FFFFFF";
+        const noteColor = chord.styling.noteColor;
+        const isNoteWhite = noteColor === "#FFFFFF";
 
         drawing
             .configure({
@@ -406,22 +406,22 @@
                 color: chord.styling.chordColor,
                 strokeWidth: chord.styling.lineThickness,
                 fretColor: chord.styling.lineColor,
-                fingerSize: chord.styling.circleSize / 20,
-                fingerColor: circleColor,
-                fingerTextColor: isCircleWhite ? "#000000" : "#FFFFFF",
+                fingerSize: chord.styling.noteSize / 20,
+                fingerColor: noteColor,
+                fingerTextColor: isNoteWhite ? "#000000" : "#FFFFFF",
                 backgroundColor: chord.styling.backgroundColor,
                 titleFontSize: chord.styling.titleFontSize,
                 fingerTextSize: chord.styling.fingerFontSize,
             })
             .chord({
-                fingers: stringsToFingers(chord.strings, circleColor),
+                fingers: stringsToFingers(chord.strings, noteColor),
                 barres: barresToSvg(chord.barres, chord.stringCount),
             })
             .draw();
 
         const stringCount = chord.stringCount;
         const fretCount = chord.fretCount;
-        const circleSize = chord.styling.circleSize;
+        const noteSize = chord.styling.noteSize;
         const topFretSize =
             chord.startFret > 1 || !chord.showFretLabel
                 ? chord.styling.lineThickness
@@ -459,7 +459,7 @@
                     onTuningTargetsChange([]);
                 }
 
-                measureTargets(stringCount, fretCount, circleSize, grid);
+                measureTargets(stringCount, fretCount, noteSize, grid);
             });
         }
 

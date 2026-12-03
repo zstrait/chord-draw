@@ -18,7 +18,7 @@ const flags = {
 
 const sizes = {
     lineWidth: ["lineThickness", 1000],
-    circleSize: ["circleSize", 1000],
+    noteSize: ["noteSize", 1000],
     titleFontSize: ["titleFontSize", 1000],
     fingerFontSize: ["fingerFontSize", 1000],
 } as const;
@@ -26,7 +26,7 @@ const sizes = {
 const colors = {
     color: "chordColor",
     lineColor: "lineColor",
-    circleColor: "circleColor",
+    noteColor: "noteColor",
     background: "backgroundColor",
 } as const;
 
@@ -162,7 +162,7 @@ export function encodeChord(chord: Chord): URLSearchParams {
         set(name, chord.styling[field], defaults.styling[field]);
     for (const [name, field] of Object.entries(colors)) {
         const fallback =
-            field === "lineColor" || field === "circleColor"
+            field === "lineColor" || field === "noteColor"
                 ? chord.styling.chordColor
                 : defaults.styling[field];
         set(
@@ -295,7 +295,7 @@ export function decodeChord(params: URLSearchParams): Chord {
             chord.styling[field] = parsed;
             if (field === "chordColor") {
                 chord.styling.lineColor = parsed;
-                chord.styling.circleColor = parsed;
+                chord.styling.noteColor = parsed;
             }
         }
     }

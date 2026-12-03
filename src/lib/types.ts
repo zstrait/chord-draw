@@ -24,8 +24,8 @@ interface Styling {
     chordColor: string; // all "color" fields are hex codes
     lineThickness: number;
     lineColor: string;
-    circleSize: number;
-    circleColor: string;
+    noteSize: number;
+    noteColor: string;
     backgroundColor: string;
     titleFontSize: number;
     fingerFontSize: number;

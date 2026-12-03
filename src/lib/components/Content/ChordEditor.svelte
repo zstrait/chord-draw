@@ -510,7 +510,7 @@
                         ? undefined
                         : lastMarkerColor) ??
                         currentMarker.color ??
-                        chord.styling.circleColor}
+                        chord.styling.noteColor}
                     onColorChange={handleMarkerColor}
                     onColorPreview={(value) => {
                         colorPreview = value;

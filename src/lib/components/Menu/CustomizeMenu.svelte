@@ -19,7 +19,10 @@
     };
 
     type ColorField =
-        "chordColor" | "lineColor" | "circleColor" | "backgroundColor";
+        | "chordColor"
+        | "lineColor"
+        | "noteColor"
+        | "backgroundColor";
 
     let {
         chord,
@@ -45,7 +48,7 @@
     const colorLabels: Record<ColorField, string> = {
         chordColor: "Chord color",
         lineColor: "Line color",
-        circleColor: "Circle color",
+        noteColor: "Note color",
         backgroundColor: "Background color",
     };
 
@@ -85,7 +88,7 @@
                 color: color.hex,
                 reselect:
                     hasMarkerColors &&
-                    (field === "circleColor" || field === "chordColor"),
+                    (field === "noteColor" || field === "chordColor"),
             })),
             {
                 label: "Custom...",
@@ -123,10 +126,10 @@
         const styling = { ...chord.styling, [field]: value };
         if (field === "chordColor") {
             styling.lineColor = value;
-            styling.circleColor = value;
+            styling.noteColor = value;
         }
         const changes: Partial<Chord> = { styling };
-        if (field === "circleColor" || field === "chordColor") {
+        if (field === "noteColor" || field === "chordColor") {
             changes.strings = chord.strings.map((note) => ({
                 ...note,
                 color: undefined,
@@ -155,7 +158,7 @@
         customColors[field] = value;
         if (field === "chordColor") {
             customColors.lineColor = value;
-            customColors.circleColor = value;
+            customColors.noteColor = value;
         }
         changeColor(field, value);
     }
@@ -216,6 +219,37 @@
 
         <div class="grid grid-cols-2 gap-3">
             <fieldset class="fieldset">
+                <legend class="fieldset-legend">Note Size</legend>
+                <NumberInput
+                    label="Note Size"
+                    value={chord.styling.noteSize}
+                    max={40}
+                    onchange={(value, input) =>
+                        onChordChange(
+                            {
+                                styling: {
+                                    ...chord.styling,
+                                    noteSize: value,
+                                },
+                            },
+                            input,
+                        )}
+                />
+            </fieldset>
+
+            <fieldset class="fieldset" bind:this={colorFields.noteColor}>
+                <legend class="fieldset-legend">Note Color</legend>
+                <Dropdown
+                    label="Note color"
+                    value={getColorValue(chord.styling.noteColor)}
+                    options={getColorOptions("noteColor")}
+                    onchange={(value) => changeColor("noteColor", value)}
+                />
+            </fieldset>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+            <fieldset class="fieldset">
                 <legend class="fieldset-legend">Line Thickness</legend>
                 <NumberInput
                     label="Line Thickness"
@@ -241,37 +275,6 @@
                     value={getColorValue(chord.styling.lineColor)}
                     options={getColorOptions("lineColor")}
                     onchange={(value) => changeColor("lineColor", value)}
-                />
-            </fieldset>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-            <fieldset class="fieldset">
-                <legend class="fieldset-legend">Circle Size</legend>
-                <NumberInput
-                    label="Circle Size"
-                    value={chord.styling.circleSize}
-                    max={40}
-                    onchange={(value, input) =>
-                        onChordChange(
-                            {
-                                styling: {
-                                    ...chord.styling,
-                                    circleSize: value,
-                                },
-                            },
-                            input,
-                        )}
-                />
-            </fieldset>
-
-            <fieldset class="fieldset" bind:this={colorFields.circleColor}>
-                <legend class="fieldset-legend">Circle Color</legend>
-                <Dropdown
-                    label="Note color"
-                    value={getColorValue(chord.styling.circleColor)}
-                    options={getColorOptions("circleColor")}
-                    onchange={(value) => changeColor("circleColor", value)}
                 />
             </fieldset>
         </div>
