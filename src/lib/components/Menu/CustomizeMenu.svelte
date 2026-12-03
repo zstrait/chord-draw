@@ -268,7 +268,7 @@
             <fieldset class="fieldset" bind:this={colorFields.circleColor}>
                 <legend class="fieldset-legend">Circle Color</legend>
                 <Dropdown
-                    label="Circle color"
+                    label="Note color"
                     value={getColorValue(chord.styling.circleColor)}
                     options={getColorOptions("circleColor")}
                     onchange={(value) => changeColor("circleColor", value)}

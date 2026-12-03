@@ -108,7 +108,7 @@
 
         <div
             class="tooltip tooltip-left"
-            data-tip={isPreviewMode ? "Exit Export Preview" : "Preview Export"}
+            data-tip={isPreviewMode ? "Exit Preview" : "Preview Export"}
         >
             <button
                 type="button"
