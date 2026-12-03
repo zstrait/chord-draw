@@ -117,13 +117,19 @@
         hoverTargets = targets;
     }
 
+    function barreCoversString(barre: Barre, stringIndex: number) {
+        return (
+            stringIndex >= Math.min(barre.startString, barre.endString) &&
+            stringIndex <= Math.max(barre.startString, barre.endString)
+        );
+    }
+
     function handleNoteClick(stringIndex: number, fret: number) {
         const barres = chord.barres.filter(
             (barre) =>
                 barre.fret === null ||
                 barre.fret < fret ||
-                stringIndex < Math.min(barre.startString, barre.endString) ||
-                stringIndex > Math.max(barre.startString, barre.endString),
+                !barreCoversString(barre, stringIndex),
         );
         const replacesBarre = barres.length !== chord.barres.length;
 
@@ -148,13 +154,22 @@
     }
 
     function handleStringClick(stringIndex: number) {
+        const isBarred = chord.barres.some(
+            (barre) =>
+                barre.fret !== null && barreCoversString(barre, stringIndex),
+        );
+
         onChordChange({
             strings: chord.strings.map((note, index) => {
                 if (index === stringIndex) {
                     return {
                         ...note,
                         fret:
-                            note.fret === 0 ? -1 : note.fret === -1 ? null : 0,
+                            note.fret === -1
+                                ? null
+                                : isBarred || note.fret === 0
+                                  ? -1
+                                  : 0,
                         markerText: null,
                         color: undefined,
                     };
@@ -175,9 +190,9 @@
         onChordChange({
             strings: chord.strings.map((note, index) => {
                 if (
-                    index >= startString &&
-                    index <= endString &&
+                    barreCoversString(barre, index) &&
                     note.fret !== null &&
+                    note.fret >= 0 &&
                     note.fret <= fret
                 ) {
                     return {
@@ -253,10 +268,7 @@
         const barreIndex = chord.barres.findIndex(
             (barre) =>
                 barre.fret === target.fret &&
-                target.stringIndex >=
-                    Math.min(barre.startString, barre.endString) &&
-                target.stringIndex <=
-                    Math.max(barre.startString, barre.endString),
+                barreCoversString(barre, target.stringIndex),
         );
 
         if (barreIndex !== -1) {
