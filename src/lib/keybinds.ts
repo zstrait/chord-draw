@@ -1,6 +1,7 @@
 export type KeybindActions = Partial<
     Record<
         | "move"
+        | "duplicate"
         | "preview"
         | "rotate"
         | "maximize"
@@ -40,6 +41,7 @@ type Keybind = {
 
 const keybinds: Keybind[] = [
     { key: "m", action: "move" },
+    { key: "c", action: "duplicate" },
     { key: "p", action: "preview" },
     { key: "r", action: "rotate" },
     { key: "f", action: "maximize" },

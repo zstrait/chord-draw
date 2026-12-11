@@ -1,12 +1,13 @@
 <script lang="ts">
     import type { Snippet } from "svelte";
     import type { Chord, ChartSlotPosition } from "#lib/types.ts";
-    import ChordEditor from "./ChordEditor.svelte";
+    import ChartChordPreview from "./ChartChordPreview.svelte";
 
     let {
         chord,
         position,
         isMoveMode,
+        disabled,
         onTargetChange,
         onMove,
         children,
@@ -14,6 +15,7 @@
         chord: Chord;
         position: ChartSlotPosition;
         isMoveMode: boolean;
+        disabled: boolean;
         onTargetChange: (target: ChartSlotPosition | null) => void;
         onMove: (target: ChartSlotPosition) => void;
         children: Snippet;
@@ -87,7 +89,7 @@
     function startDrag(event: PointerEvent) {
         if (event.button !== 0 || !event.isPrimary || drag) return;
         suppressClick = false;
-        if (!isMoveMode && !event.metaKey) return;
+        if (disabled || (!isMoveMode && !event.metaKey)) return;
         if (
             event.target instanceof Element &&
             event.target.closest("input, [data-marker-menu]")
@@ -177,6 +179,7 @@
 
     $effect(() => {
         isMoveMode;
+        disabled;
         return () => finishDrag();
     });
 </script>
@@ -204,20 +207,12 @@
 </div>
 
 {#if drag?.started}
-    <div
-        class="pointer-events-none fixed left-0 top-0 z-50 rounded-xl opacity-90 shadow-xl ring-2 ring-primary"
-        style:width={`${drag.width}px`}
-        style:transform={`translate(${drag.x - drag.offsetX}px, ${drag.y - drag.offsetY}px)`}
-        aria-hidden="true"
-        inert
-    >
-        <ChordEditor
-            {chord}
-            rotation={chord.rotation}
-            active={false}
-            onChordChange={() => {}}
-        />
-    </div>
+    <ChartChordPreview
+        {chord}
+        x={drag.x - drag.offsetX}
+        y={drag.y - drag.offsetY}
+        width={drag.width}
+    />
 {/if}
 
 <style>

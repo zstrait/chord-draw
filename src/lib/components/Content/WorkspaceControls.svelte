@@ -5,6 +5,7 @@
         RotateCwSquare,
         SquareDashedPlus,
         Move,
+        CopyPlus,
         ScanEye,
     } from "@lucide/svelte";
 
@@ -19,6 +20,9 @@
         hasEmptySlots = false,
         isMoveMode = false,
         onToggleMove,
+        isDuplicateMode = false,
+        onToggleDuplicate,
+        hasChords = false,
         isPreviewMode = false,
         onTogglePreview,
     }: {
@@ -32,6 +36,9 @@
         hasEmptySlots?: boolean;
         isMoveMode?: boolean;
         onToggleMove?: () => void;
+        isDuplicateMode?: boolean;
+        onToggleDuplicate?: () => void;
+        hasChords?: boolean;
         isPreviewMode?: boolean;
         onTogglePreview?: () => void;
     } = $props();
@@ -85,6 +92,27 @@
                 onclick={onFillEmptySlots}
             >
                 <SquareDashedPlus size={26} color="currentColor" />
+            </button>
+        </div>
+
+        <div
+            class="tooltip tooltip-left"
+            data-tip={isDuplicateMode
+                ? "Exit Duplicate Mode"
+                : "Duplicate Chord"}
+        >
+            <button
+                type="button"
+                class="flex size-9 cursor-pointer items-center justify-center rounded-lg border-0 p-0 text-primary disabled:cursor-default disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary {isDuplicateMode
+                    ? 'bg-primary/20 ring-1 ring-primary/40 hover:bg-primary/25'
+                    : 'bg-primary/5 enabled:hover:bg-primary/15'}"
+                data-chart-duplicate
+                aria-label="Duplicate chord"
+                aria-pressed={isDuplicateMode}
+                disabled={isPreviewMode || !hasChords}
+                onclick={onToggleDuplicate}
+            >
+                <CopyPlus size={24} color="currentColor" />
             </button>
         </div>
 

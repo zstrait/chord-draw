@@ -4,6 +4,7 @@
     import ChartMenu from "#lib/components/Menu/ChartMenu.svelte";
     import Menu from "#lib/components/Menu/Menu.svelte";
     import ChartGrid from "#lib/components/Content/ChartGrid.svelte";
+    import ChartChordPreview from "#lib/components/Content/ChartChordPreview.svelte";
     import Content from "#lib/components/Content/Content.svelte";
     import WorkspaceControls from "#lib/components/Content/WorkspaceControls.svelte";
     import Toolbar from "#lib/components/Toolbar.svelte";
@@ -18,7 +19,12 @@
     import { isSavedChart } from "#lib/saved-data.ts";
     import { renderChartSvg } from "#lib/chart-export.ts";
     import { copyPng, copySvg, downloadPng, downloadSvg } from "#lib/export.ts";
-    import type { Chord, ChordChart, ChartSlotPosition } from "#lib/types.ts";
+    import type {
+        ChartChord,
+        Chord,
+        ChordChart,
+        ChartSlotPosition,
+    } from "#lib/types.ts";
     import { blurInputOnEnter } from "#lib/utils.ts";
     import { handleKeybind } from "#lib/keybinds.ts";
     import { encodeChart } from "#lib/share.ts";
@@ -42,6 +48,11 @@
     let selectedChordId = $state<string | null>(null);
     let isChordFocused = $state(false);
     let isMoveMode = $state(false);
+    let isDuplicateMode = $state(false);
+    let duplicateSource = $state<{ slot: ChartChord; width: number } | null>(
+        null,
+    );
+    let duplicatePointer = $state<{ x: number; y: number } | null>(null);
     let isPreviewMode = $state(false);
     let chartSvg = $state("");
     let previewUrl = $state("");
@@ -57,6 +68,7 @@
     let chordPreview = $state<Partial<Chord> | null>(null);
     let chartPreview = $state<Partial<Chord> | null>(null);
     let selectedChord = $derived(findChord(selectedChordId));
+    let hasChords = $derived(chart.slots.some((row) => row.some(Boolean)));
     let hasEmptySlots = $derived(
         chart.slots.some((row) => row.some((slot) => slot === null)),
     );
@@ -88,6 +100,7 @@
             selectedChordId = null;
             isChordFocused = false;
             isMoveMode = false;
+            cancelDuplicate();
             isPreviewMode = false;
             chordPreview = null;
             chartPreview = null;
@@ -211,6 +224,7 @@
                     top: workspace.scrollTop,
                 };
             isMoveMode = false;
+            cancelDuplicate();
             isPreviewMode = true;
             await tick();
             workspace?.scrollTo({ left: 0, top: 0, behavior: "instant" });
@@ -309,18 +323,105 @@
 
     function toggleMoveMode() {
         if (isPreviewMode) return;
+        cancelDuplicate();
         isMoveMode = !isMoveMode;
         if (isMoveMode) selectChord(null);
     }
 
+    function cancelDuplicate() {
+        isDuplicateMode = false;
+        duplicateSource = null;
+        duplicatePointer = null;
+    }
+
+    function toggleDuplicateMode() {
+        if (isDuplicateMode) {
+            cancelDuplicate();
+        } else if (!isPreviewMode && hasChords) {
+            isMoveMode = false;
+            selectChord(null);
+            isDuplicateMode = true;
+        }
+    }
+
+    function duplicateSlot(
+        position: ChartSlotPosition,
+        event: MouseEvent & { currentTarget: HTMLButtonElement },
+    ) {
+        const { row, column } = position;
+        const destination = chart.slots[row]?.[column];
+        if (!isDuplicateMode || destination === undefined) return;
+
+        if (!duplicateSource) {
+            if (!destination) return;
+            duplicateSource = {
+                slot: $state.snapshot(destination),
+                width: event.currentTarget.getBoundingClientRect().width,
+            };
+            if (
+                event.detail > 0 &&
+                !(
+                    event instanceof PointerEvent &&
+                    event.pointerType === "touch"
+                )
+            )
+                duplicatePointer = { x: event.clientX, y: event.clientY };
+            return;
+        }
+
+        const source = duplicateSource;
+        if (destination?.id === source.slot.id) return;
+
+        function placeCopy() {
+            const current = chart.slots[row]?.[column];
+            if (
+                duplicateSource !== source ||
+                current === undefined ||
+                current?.id !== destination?.id
+            )
+                return;
+            const copy = {
+                id: crypto.randomUUID(),
+                chord: $state.snapshot(source.slot.chord),
+            };
+            cancelDuplicate();
+            setChartChord(position, copy);
+        }
+
+        if (destination) {
+            event.currentTarget.focus({ preventScroll: true });
+            confirmModal?.show({
+                title: "Replace chord?",
+                message:
+                    "This slot already contains a chord. \n Replace it with the copy?",
+                confirmLabel: "Replace",
+                focusCancel: true,
+                variant: "replace",
+                onConfirm: placeCopy,
+            });
+        } else {
+            placeCopy();
+        }
+    }
+
     function handleKeydown(event: KeyboardEvent) {
         if (event.defaultPrevented || event.isComposing) return;
+        if (
+            event.key === "Escape" &&
+            isDuplicateMode &&
+            !document.querySelector("dialog[open]")
+        ) {
+            event.preventDefault();
+            if (!event.repeat) cancelDuplicate();
+            return;
+        }
         const activeChord =
             !isPreviewMode && !isMoveMode ? selectedChord : null;
         const canNavigate = !!activeChord && !isChordFocused;
         if (
             handleKeybind(event, {
                 move: toggleMoveMode,
+                duplicate: toggleDuplicateMode,
                 preview: togglePreview,
                 rotate,
                 maximize: toggleMaximize,
@@ -389,7 +490,16 @@
 
     function addChord(row: number, column: number) {
         if (chart.slots[row][column] !== null) return;
-        const slot = createChartChord($state.snapshot(chart.settings));
+        setChartChord(
+            { row, column },
+            createChartChord($state.snapshot(chart.settings)),
+        );
+    }
+
+    function setChartChord(
+        { row, column }: ChartSlotPosition,
+        slot: ChartChord,
+    ) {
         updateChart({
             slots: chart.slots.map((entries, rowIndex) =>
                 entries.map((entry, columnIndex) =>
@@ -535,6 +645,7 @@
     function clearChart() {
         function clear() {
             isMoveMode = false;
+            cancelDuplicate();
             selectChord(null);
             updateChart(createDefaultChart());
         }
@@ -676,6 +787,20 @@
     onfocusin={endInputEdit}
     onfocusout={endInputEdit}
     onkeydown={handleKeydown}
+    onpointermove={(event) => {
+        if (duplicateSource && event.pointerType !== "touch")
+            duplicatePointer = { x: event.clientX, y: event.clientY };
+    }}
+    onclickcapture={(event) => {
+        if (
+            isDuplicateMode &&
+            event.target instanceof Element &&
+            !event.target.closest(
+                "[data-chart-slot], [data-chart-duplicate], dialog",
+            )
+        )
+            cancelDuplicate();
+    }}
     onpointerdown={(event) => {
         const target = event.target;
         if (
@@ -803,6 +928,9 @@
                                     {chordPreview}
                                     {chartPreview}
                                     {isMoveMode}
+                                    {isDuplicateMode}
+                                    duplicateSourceId={duplicateSource?.slot.id}
+                                    onDuplicateSlot={duplicateSlot}
                                     onChartChange={updateChart}
                                     onAddChord={addChord}
                                     onSelectChord={selectChord}
@@ -828,6 +956,9 @@
                             {hasEmptySlots}
                             {isMoveMode}
                             onToggleMove={toggleMoveMode}
+                            {isDuplicateMode}
+                            onToggleDuplicate={toggleDuplicateMode}
+                            {hasChords}
                             {isPreviewMode}
                             onTogglePreview={togglePreview}
                         />
@@ -860,5 +991,16 @@
         </div>
     </div>
 
+    {#if duplicateSource && duplicatePointer}
+        <ChartChordPreview
+            chord={getChartDisplayChord(
+                duplicateSource.slot.chord,
+                chart.settings,
+            )}
+            x={duplicatePointer.x + 12}
+            y={duplicatePointer.y + 12}
+            width={duplicateSource.width}
+        />
+    {/if}
     <ConfirmModal bind:this={confirmModal} />
 {/key}
