@@ -3,6 +3,7 @@
     import type { Chord } from "#lib/types.ts";
     import { resetChordStyling } from "#lib/chord.ts";
     import Dropdown from "../Dropdown.svelte";
+    import ColorRow from "./ColorRow.svelte";
     import ColorPicker from "../ColorPicker.svelte";
     import NumberInput from "./NumberInput.svelte";
 
@@ -10,6 +11,7 @@
         chord: Chord;
         title?: string;
         titleClass?: string;
+        compact?: boolean;
         onChordChange: (
             changes: Partial<Chord>,
             input?: HTMLInputElement,
@@ -19,10 +21,7 @@
     };
 
     type ColorField =
-        | "chordColor"
-        | "lineColor"
-        | "noteColor"
-        | "backgroundColor";
+        "chordColor" | "lineColor" | "noteColor" | "backgroundColor";
 
     let {
         chord,
@@ -31,6 +30,7 @@
         onResetStyling,
         title = "Customize",
         titleClass = "text-base",
+        compact = false,
     }: Props = $props();
     let colorFields = $state<Partial<Record<ColorField, HTMLFieldSetElement>>>(
         {},
@@ -46,10 +46,10 @@
     );
 
     const colorLabels: Record<ColorField, string> = {
-        chordColor: "Chord color",
-        lineColor: "Line color",
-        noteColor: "Note color",
-        backgroundColor: "Background color",
+        chordColor: "Chord Color",
+        noteColor: "Note Color",
+        lineColor: "Line Color",
+        backgroundColor: "Background",
     };
 
     type Color = {
@@ -165,7 +165,7 @@
 </script>
 
 <div>
-    <div class="flex justify-between items-center">
+    <div class="flex justify-between items-center pb-2">
         <span class={`${titleClass} font-semibold text-primary`}>{title}</span>
         <div
             class="reset-tooltip tooltip tooltip-left"
@@ -185,39 +185,56 @@
         </div>
     </div>
     <div>
-        <div class="grid grid-cols-2 gap-3">
-            <fieldset class="fieldset">
-                <legend class="fieldset-legend">Style</legend>
-                <Dropdown
-                    label="Style"
-                    value={chord.styling.style}
-                    options={[
-                        { label: "Normal", value: "normal" },
-                        { label: "Handdrawn", value: "handdrawn" },
-                    ]}
-                    onchange={(value) => {
+        <div class={["flex flex-col", compact ? "gap-5" : "gap-6"]}>
+            <div class="tabs tabs-box tabs-sm bg-base-200/90 p-1.5">
+                <input
+                    type="radio"
+                    class="tab flex-1 h-8.25 border-[0.5px] border-transparent checked:border-base-300/60"
+                    name="chord-style"
+                    aria-label="Normal"
+                    checked={chord.styling.style === "normal"}
+                    onchange={() => {
                         onChordChange({
                             styling: {
                                 ...chord.styling,
-                                style: value,
+                                style: "normal",
                             },
                         });
                     }}
                 />
-            </fieldset>
-
-            <fieldset class="fieldset" bind:this={colorFields.chordColor}>
-                <legend class="fieldset-legend">Chord Color</legend>
-                <Dropdown
-                    label="Chord color"
-                    value={getColorValue(chord.styling.chordColor)}
-                    options={getColorOptions("chordColor")}
-                    onchange={(value) => changeColor("chordColor", value)}
+                <input
+                    type="radio"
+                    class="tab flex-1 h-8.25 border-[0.5px] border-transparent checked:border-base-300/60"
+                    name="chord-style"
+                    aria-label="Handdrawn"
+                    checked={chord.styling.style === "handdrawn"}
+                    onchange={() => {
+                        onChordChange({
+                            styling: {
+                                ...chord.styling,
+                                style: "handdrawn",
+                            },
+                        });
+                    }}
                 />
-            </fieldset>
+            </div>
+
+            <div class={["flex flex-col", compact ? "gap-3.5" : "gap-4"]}>
+                {#each Object.entries(colorLabels) as [field, label]}
+                    <ColorRow
+                        {label}
+                        value={chord.styling[field as ColorField]}
+                        onselect={(color) =>
+                            changeColor(field as ColorField, color)}
+                        oncustom={(anchor) => {
+                            picker = { field: field as ColorField, anchor };
+                        }}
+                    />
+                {/each}
+            </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <div class={["grid grid-cols-2 gap-4", compact ? "pt-4" : "pt-5"]}>
             <fieldset class="fieldset">
                 <legend class="fieldset-legend">Note Size</legend>
                 <NumberInput
@@ -237,18 +254,6 @@
                 />
             </fieldset>
 
-            <fieldset class="fieldset" bind:this={colorFields.noteColor}>
-                <legend class="fieldset-legend">Note Color</legend>
-                <Dropdown
-                    label="Note color"
-                    value={getColorValue(chord.styling.noteColor)}
-                    options={getColorOptions("noteColor")}
-                    onchange={(value) => changeColor("noteColor", value)}
-                />
-            </fieldset>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
             <fieldset class="fieldset">
                 <legend class="fieldset-legend">Line Thickness</legend>
                 <NumberInput
@@ -267,30 +272,10 @@
                         )}
                 />
             </fieldset>
-
-            <fieldset class="fieldset" bind:this={colorFields.lineColor}>
-                <legend class="fieldset-legend">Line Color</legend>
-                <Dropdown
-                    label="Line color"
-                    value={getColorValue(chord.styling.lineColor)}
-                    options={getColorOptions("lineColor")}
-                    onchange={(value) => changeColor("lineColor", value)}
-                />
-            </fieldset>
         </div>
-
-        <fieldset class="fieldset" bind:this={colorFields.backgroundColor}>
-            <legend class="fieldset-legend">Background Color</legend>
-            <Dropdown
-                label="Background color"
-                value={getColorValue(chord.styling.backgroundColor)}
-                options={getColorOptions("backgroundColor")}
-                onchange={(value) => changeColor("backgroundColor", value)}
-            />
-        </fieldset>
     </div>
 
-    <div class="grid grid-cols-2 gap-3">
+    <div class="grid grid-cols-2 gap-4">
         <fieldset class="fieldset">
             <legend class="fieldset-legend">Title Font Size</legend>
             <NumberInput
@@ -308,9 +293,9 @@
         </fieldset>
 
         <fieldset class="fieldset">
-            <legend class="fieldset-legend">Finger Font Size</legend>
+            <legend class="fieldset-legend">Note Font Size</legend>
             <NumberInput
-                label="Finger Font Size"
+                label="Note Font Size"
                 value={chord.styling.fingerFontSize}
                 max={48}
                 onchange={(value, input) =>

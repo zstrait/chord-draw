@@ -76,7 +76,7 @@
             onChordChange={updateSettings}
         />
         <div class="divider my-3"></div>
-        <div class="grid grid-cols-2 gap-3 py-1">
+        <div class="grid grid-cols-2 gap-3 mb-2.5">
             <fieldset class="fieldset">
                 <legend class="fieldset-legend">Number of Rows</legend>
                 <NumberInput
@@ -101,7 +101,8 @@
         <div class="divider my-3"></div>
         <CustomizeMenu
             {chord}
-            title="Chart Customization"
+            title="Customize"
+            compact
             onChordChange={updateSettings}
             onChordPreview={onChartPreview}
         />
@@ -111,7 +112,7 @@
 <style>
     .chart-menu-content :global(fieldset.fieldset) {
         gap: 0.25rem;
-        padding-block: 0.3125rem;
+        padding-block: 0.25rem;
     }
 
     .chart-menu-content :global(legend.fieldset-legend) {
@@ -120,7 +121,7 @@
 
     .chart-menu-content :global(.divider) {
         height: 1px;
-        margin-block: 0.5rem;
+        margin-block: 0.4375rem;
     }
 
     .chart-menu-content :global(.pt-2) {

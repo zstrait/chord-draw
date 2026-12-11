@@ -30,7 +30,7 @@
 
 <Sidebar title="Edit Menu" {isOpen} {onToggle}>
     <EditMenu {chord} {chartChord} {onChordChange} />
-    <div class="divider mt-3 mb-2"></div>
+    <div class="divider mt-1.5 mb-1"></div>
     <CustomizeMenu
         {chord}
         {onChordChange}

@@ -63,7 +63,7 @@
 
             <div class="grid grid-cols-2 gap-3 pt-2">
                 <label
-                    class="menu-check flex min-h-8 cursor-pointer items-center gap-2 text-xs"
+                    class="menu-check flex min-h-8 cursor-pointer items-center gap-1.5 text-xs"
                 >
                     <input
                         type="checkbox"
@@ -79,7 +79,7 @@
                 </label>
 
                 <label
-                    class="menu-check flex min-h-8 cursor-pointer items-center gap-2 text-xs"
+                    class="menu-check flex min-h-8 cursor-pointer items-center gap-1.5 text-xs"
                 >
                     <input
                         type="checkbox"
@@ -97,11 +97,9 @@
             </div>
         {/if}
 
-        <div
-            class={chartChord
-                ? "grid gap-3 pt-2"
-                : "grid grid-cols-3 gap-3 pt-2"}
-        >
+        <div class="divider my-1"></div>
+
+        <div class={chartChord ? "grid gap-3" : "grid grid-cols-3 gap-3"}>
             {#if !chartChord}
                 <fieldset class="fieldset">
                     <legend class="fieldset-legend">Capo Fret</legend>
@@ -145,7 +143,7 @@
         {#if !chartChord}
             <div class="grid grid-cols-2 gap-3 pt-2">
                 <label
-                    class="menu-check flex min-h-8 cursor-pointer items-center gap-2 text-xs"
+                    class="menu-check flex min-h-8 cursor-pointer items-center gap-1.5 text-xs"
                 >
                     <input
                         type="checkbox"
@@ -161,7 +159,7 @@
                 </label>
 
                 <label
-                    class="menu-check flex min-h-8 cursor-pointer items-center gap-2 text-xs"
+                    class="menu-check flex min-h-8 cursor-pointer items-center gap-1.5 text-xs"
                 >
                     <input
                         type="checkbox"
@@ -179,3 +177,10 @@
         {/if}
     </div>
 </div>
+
+<style>
+    .menu-check .checkbox:not(:checked, :indeterminate) {
+        background-color: var(--color-base-200);
+        border-color: var(--color-base-300);
+    }
+</style>
